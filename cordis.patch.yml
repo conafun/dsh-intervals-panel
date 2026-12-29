@@ -1,0 +1,4 @@
+- insert:
+    - id: intervalssync-panel
+      name: '@local/intervalssync-panel'
+      config: {}

@@ -1,0 +1,40 @@
+{
+  "name": "@local/intervalssync-panel",
+  "version": "1.11.0",
+  "private": true,
+  "description": "Left-sidebar console that syncs iGPSPORT and intervals.icu, adds an AI road cycling coach, and includes an editable offline CyclingHub course library that can sync to iGPSPORT.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "sync-core.js",
+    "coach-core.js",
+    "course-core.js",
+    "course-format.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "tools",
+    "course-library",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

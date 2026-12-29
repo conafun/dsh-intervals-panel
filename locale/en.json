@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Intervals Sync",
+    "description": "Sign in to iGPSPORT and intervals.icu from the left sidebar to sync rides, upload structured cycling workouts from a chosen intervals.icu library folder to iGPSPORT custom workouts, and push thresholds and zones. An AI road cycling coach reads recent intervals.icu data for training, strength and recovery advice, keeps multi-turn chat context, previews and syncs coach plans to the intervals.icu calendar, and can use a configurable OpenAI-compatible API model such as Xiaomi MiMo.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.cycling-course/schema/cycling-course-collection-v1.json",
+  "title": "Cycling Course Collection v1",
+  "description": "Portable structured cycling workouts. Power targets are percentages of FTP; no DSH or device-specific fields are required.",
+  "type": "object",
+  "required": ["schema", "count", "courses"],
+  "properties": {
+    "schema": { "const": "cycling-course-collection/v1" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "count": { "type": "integer", "minimum": 0 },
+    "source": { "type": "object" },
+    "taxonomy": {
+      "type": "object",
+      "properties": {
+        "categories": { "type": "array", "items": { "type": "object", "required": ["id", "count"] } },
+        "tags": { "type": "array", "items": { "type": "object", "required": ["id", "count"] } },
+        "durationBuckets": { "type": "array", "items": { "type": "object" } },
+        "intensityBuckets": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "courses": { "type": "array", "items": { "$ref": "#/$defs/course" } }
+  },
+  "$defs": {
+    "course": {
+      "type": "object",
+      "required": ["formatVersion", "id", "name", "category", "durationSeconds", "normalizedPowerFtpPercent", "blocks"],
+      "properties": {
+        "formatVersion": { "const": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "category": { "type": "string", "description": "Primary workout category, e.g. recovery, endurance, tempo, sweetspot, threshold, vo2max, anaerobic, sprint, test." },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "intensityTags": { "type": "array", "items": { "type": "string" } },
+        "author": { "type": "string" },
+        "sportType": { "type": "string", "default": "bike" },
+        "durationSeconds": { "type": "integer", "minimum": 1, "description": "Sum of all block durations." },
+        "normalizedPowerFtpPercent": { "type": "number", "minimum": 0, "description": "Normalized power as a percentage of FTP, e.g. 81 means 81% FTP." },
+        "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/block" } },
+        "source": { "type": "object", "description": "Original provider/id/timestamp; does not affect playback or sync." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Present on locally edited courses." }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["type", "durationSeconds"],
+      "properties": {
+        "type": { "enum": ["warmup", "steady", "ramp", "cooldown", "free"] },
+        "durationSeconds": { "type": "integer", "minimum": 1 },
+        "ftpPercentStart": { "type": "number", "description": "Required for non-free blocks. Power at the start of the block in %FTP." },
+        "ftpPercentEnd": { "type": "number", "description": "Required for non-free blocks. Power at the end of the block in %FTP. Equal to start for a steady block." },
+        "ftpPercentAvg": { "type": "number", "description": "Average of start/end, in %FTP. Optional for consumers that recompute it." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "not": { "const": "free" } } }, "required": ["type"] },
+          "then": { "required": ["ftpPercentStart", "ftpPercentEnd", "ftpPercentAvg"] }
+        }
+      ]
+    }
+  }
+}

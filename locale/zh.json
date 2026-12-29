@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Intervals Sync 训练同步",
+    "description": "在左侧栏登录 iGPSPORT 与 intervals.icu，同步骑行活动、把 intervals.icu 资料库所选文件夹的结构化骑行课程上传到 iGPSPORT 我的课程，并推送阈值与区间；AI 骑行教练基于 intervals.icu 最近 1–2 周数据给出训练、力量训练与恢复建议，支持多轮上下文对话、把训练计划预览后同步到 intervals.icu 日历，并可切换到 Xiaomi MiMo 等 OpenAI 兼容 API 模型。",
+    "detail": "docs/DETAIL.md"
+  }
+}
