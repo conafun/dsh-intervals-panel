@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="230" viewBox="0 0 1000 230" role="img" aria-labelledby="power-zones-title power-zones-desc">
+  <title id="power-zones-title">课程颜色图例</title>
+  <desc id="power-zones-desc">课程曲线按 FTP 百分比分为七个强度区间，自由骑为灰色。</desc>
+  <rect width="1000" height="230" fill="#FFFFFF"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+    <text x="24" y="34" font-size="19" font-weight="700" fill="#0F172A">课程颜色图例（%FTP）</text>
+    <text x="24" y="56" font-size="12.5" fill="#64748B">颜色按训练块的平均 %FTP 选取；渐进块取起止平均值，自由骑为灰色。</text>
+
+    <g transform="translate(20 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#64748B"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">恢复</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">低于 55%</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">轻松恢复</text>
+    </g>
+    <g transform="translate(141 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#3B82F6"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">耐力</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">55%–&lt;75%</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">有氧基础</text>
+    </g>
+    <g transform="translate(262 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#22C55E"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">节奏</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">75%–&lt;88%</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">稳态巡航</text>
+    </g>
+    <g transform="translate(383 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#EAB308"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">甜区</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">88%–&lt;95%</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">高效耐力</text>
+    </g>
+    <g transform="translate(504 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#F97316"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">阈值</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">95%–&lt;105%</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">乳酸阈值</text>
+    </g>
+    <g transform="translate(625 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#EF4444"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">VO2max</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">105%–&lt;120%</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">最大摄氧</text>
+    </g>
+    <g transform="translate(746 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#9333EA"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">无氧</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">≥ 120%</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">短时冲刺</text>
+    </g>
+    <g transform="translate(867 78)">
+      <rect width="112" height="92" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="12" y="15" width="14" height="14" rx="4" fill="#CBD5E1"/>
+      <text x="34" y="27" font-size="14" font-weight="700" fill="#0F172A">自由骑</text>
+      <text x="12" y="55" font-size="11.5" fill="#475569">无功率目标</text>
+      <text x="12" y="74" font-size="10.5" fill="#64748B">只有时长</text>
+    </g>
+
+    <text x="24" y="207" font-size="12.5" fill="#334155">换算示例（FTP 160 W）：90% = 144 W；50% → 70% = 80 → 112 W。</text>
+  </g>
+</svg>

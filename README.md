@@ -1,83 +1,321 @@
-# Intervals Sync panel
+# 训练与教练（Intervals Sync）
 
-## 从 GitHub 恢复（Windows / DSH 桌面版）
+> 一个装在 DeepSeek Harness 桌面版左侧边栏里的骑行训练插件。它把 **iGPSPORT**、**intervals.icu**、**AI 骑行教练** 和 **956 门离线骑行课程** 放在同一个面板里。
 
-本仓库是「训练与教练」插件的完整备份，**课程库也一并内置**在
-`course-library/`，因此只需克隆本仓库即可恢复插件和 956 门课程。体积较大的
-Android 便携导出 JSON 属于可再生成文件，不纳入 Git；恢复后在课程库点
-「导出通用 JSON」即可重新生成。
+仓库地址（公开）：<https://github.com/conafun/dsh-intervals-panel>
+
+## 功能总览
+
+![训练与教练插件总览：界面、Host 服务、凭据、课程库和外部服务](docs/images/overview.svg)
+
+*图 1：插件由 DSH 界面、插件 Host 服务、本地课程库、DSH 凭据存储，以及 iGPSPORT、intervals.icu、AI 模型三部分外部服务组成。*
+
+### 三个页签
+
+| 页签 | 主要用途 | 你可以做的事 |
+|---|---|---|
+| **AI 教练** | 根据近期训练数据分析并给出建议 | 综合分析、训练计划、力量训练计划、恢复建议；直接对话；把回答里的训练安排同步到 intervals.icu 日历 |
+| **训练同步** | 两个平台之间的数据搬运 | 同步骑行活动、上传资料库课程、同步阈值与区间、查看同步记录 |
+| **课程库** | 本地离线课程管理与编辑 | 筛选 956 门课程、看训练曲线、修改训练块、保存本地版本、上传到 iGPSPORT、导出通用 JSON |
+
+### 数据往哪个方向走
+
+- **骑行活动**：iGPSPORT → intervals.icu。下载 iGPSPORT 的原始 FIT 文件并上传。
+- **训练计划、阈值、功率区间、心率区间**：intervals.icu → iGPSPORT。
+- **课程库**：本地课程 → iGPSPORT 的「我的课程」。首次上传会新建，之后修改再同步会更新同一门课程。
+- **AI 教练计划**：intervals.icu 数据 → AI 模型 → 你预览确认 → 写回 intervals.icu 日历。
+- **FTP 显示**：课程曲线悬停时的实际功率，按 intervals.icu 当前的 FTP 换算；课程本身仍保存为 `%FTP`。
+
+## 第一次使用
+
+### 1. 打开插件
+
+打开 DeepSeek Harness 桌面版，在左侧边栏点击 **「训练与教练」**。面板顶部会显示当前账号连接状态。
+
+### 2. 连接账号
+
+进入 **「训练同步」** 页签，在「账号连接」里填写：
+
+- **iGPSPORT**：账号、密码、账号区域（国际版使用邮箱，中国区可使用手机号）。
+- **intervals.icu**：在 intervals.icu 的「设置 → 开发者（Settings → Developer）」创建 API Key，粘贴到面板里。
+
+然后点击 **「连接账号」**。账号凭据会保存在本机的 DSH 凭据存储中，不会写进插件文件，也不会提交到 GitHub。
+
+> 建议先连接 intervals.icu，再连接 iGPSPORT；AI 教练和课程库的实际功率换算都需要 intervals.icu 的 API Key。
+
+## AI 教练怎么用
+
+### 1. 设置教练模型
+
+在「AI 教练」页签的 **「教练模型」** 卡片中点击 **「设置模型」**：
+
+- 默认使用当前 DSH 配置的默认模型，不需要填写 API Key。
+- 也可以选择 **「自定义 API」**，填写 OpenAI 兼容的 API 地址、模型名称和 API Key。小米 MiMo 官方地址和 Token Plan 地址已经预填，其他兼容服务填写自己的 `/v1` 地址即可。
+
+### 2. 选择分析范围和补充信息
+
+在「直接问教练」上方：
+
+- **分析数据范围**：选择读取最近多少天的 intervals.icu 数据。
+- **计划周期**：选择希望计划覆盖未来多少天。
+- **补充信息（可选）**：填写每周可训练时间、没空的日子、可用器械、目标赛事、伤病或近期疲劳等。
+
+### 3. 快速生成或直接提问
+
+「快速生成」提供四个方向：
+
+1. **综合分析**：评估负荷、强度、恢复和力量训练，找出最值得改进的 3–5 件事。
+2. **训练计划**：按天安排未来的骑行、力量训练和恢复。
+3. **力量训练计划**：给出公路车专项力量动作、组次、强度和进阶安排。
+4. **恢复建议**：判断当前恢复状态，安排今天、48–72 小时和下一周的负荷。
+
+「直接问教练」是持续对话，教练会记住本对话的上下文；按 `Enter` 发送，`Shift+Enter` 换行，点击「新对话」可清空当前对话上下文。
+
+### 4. 把训练安排写进 intervals.icu 日历
+
+当回答里包含具体日期的训练安排时：
+
+1. 点击回答下方或对话底部的 **「同步到日历」**。
+2. AI 会先提取训练安排，弹出预览窗口。
+3. 写入前可以修改每条训练的 **日期、开始时间、类型、时长、名称和内容**。
+4. 确认后点击 **「确认写入 N 条」**，训练才会进入 intervals.icu 日历。
+5. 对同一条回答再次同步，会更新同一批训练，不会重复新建。
+
+结构化骑行课程会写成 intervals.icu 原生的训练文本，包含重复组、`%FTP`、功率和区间目标，intervals.icu 会生成真正可执行的训练结构。力量训练保持逐行文本安排。AI 教练建议仅供训练参考，不能替代医生或专业教练。
+
+## 训练同步怎么用
+
+### 1. 同步骑行活动
+
+在 **「训练同步」** 页签的「同步骑行活动」卡片中：
+
+- 选择 **最近活动数**（5、10、20、30、50）。
+- 可以选择同步后统一设置的运动类型；默认保持原样。
+- 勾选「强制重新上传」可以忽略已同步记录，再次处理所选活动。
+- 点击 **「开始同步」**。
+
+插件会从 iGPSPORT 下载原始 FIT 文件并上传到 intervals.icu。已经上传过的活动会自动跳过；任务执行过程、成功数、跳过数和失败数会显示在页面下方。
+
+### 2. 上传资料库课程
+
+在「上传资料库课程」卡片中：
+
+- 选择 intervals.icu 的 **资料库文件夹**，面板会显示其中可上传的课程数量。
+- 只会上传该文件夹里的**结构化骑行课程**；力量训练和其他类型会跳过。
+- 点击 **「上传到我的课程」**，课程会进入 iGPSPORT 的「我的课程」。
+
+这里的课程来自 intervals.icu 训练资料库；它和「课程库」页签上传本地课程是两条独立的流程。AI 教练生成的日历训练属于另一条流程，不会被这里读取。
+
+### 3. 同步阈值与区间
+
+在「同步阈值与区间」卡片中选择运动设置，然后点击 **「同步到 iGPSPORT」**。它会将 intervals.icu 的以下内容写入 iGPSPORT 个人资料：
+
+- FTP、乳酸阈值心率（LTHR）
+- 最大心率、体重
+- 功率区间、心率区间
+
+> 这一步会**覆盖** iGPSPORT 个人资料里对应的阈值和区间，执行前请确认数据来源是正确的。
+
+### 4. 全部同步
+
+当两个账号都已连接时，面板顶部会出现 **「全部同步」**。它会按顺序执行活动同步、资料库课程上传和阈值区间同步。页面下方会保留执行日志和最近同步记录，失败的项目会单独标出。
+
+## 课程库怎么用
+
+![课程库操作流程：打开课程库、筛选课程、修改训练块、查看实时曲线、保存到本地、上传 iGPSPORT](docs/images/course-flow.svg)
+
+*图 2：课程库从选课到上传的完整流程。保存前可以反复修改和预览，确认后再同步。*
+
+### 1. 打开与筛选
+
+进入 **「课程库」** 页签。当前内置 956 门课程，按以下条件筛选：
+
+- **搜索框**：搜索课程名称、ID、说明或标签。
+- **时长**：`< 60 分钟`、`60–90 分钟`、`90–120 分钟`、`120 分钟以上`。
+- **强度**：按预计标准化功率（NP）分为轻松、中等、高强度。
+- **类型**：VO2max、阈值、甜区、耐力、节奏、无氧、冲刺、恢复、测试等；也包含标签分类。
+- **排序**：按默认、时长、强度或名称排序。
+- 列表默认分批显示，底部「加载更多」可以继续查看。
+
+课程卡片右下角会显示同步状态：**未同步**、**已同步到 iGPSPORT**，或者 **已修改，待同步更新**。
+
+### 2. 编辑课程与实时预览
+
+点击任意课程的 **「查看 / 编辑」** 进入编辑器。右侧是始终跟随滚动的实时预览面板，左侧是课程信息和训练步骤。
+
+![课程编辑页示意：左侧修改训练步骤，右侧曲线实时更新并显示悬停提示](docs/images/editor-guide.svg)
+
+*图 3：修改时长、类型或 `%FTP`，右侧曲线、总时长、训练块数和 NP 会立即变化。悬停某个色块时，显示该段的 FTP 比例、实际功率和持续时间。*
+
+可以修改的内容包括：
+
+- 课程名称、说明、分类、标签、强度标签、作者和预计 NP（`%FTP`）。
+- 每个训练块的**类型**（热身、稳态、渐进、冷身、自由骑）、**持续时间**、**起始 `%FTP`** 和 **结束 `%FTP`**。
+- 新增、删除、复制、上移或下移训练块。
+- 点击 **「保存修改」** 保存到本地。修改只写入 `course-library/custom/`，不会覆盖原始课程快照。
+
+### 3. 曲线上的悬停数字
+
+把鼠标放到曲线任意颜色区块上，该区块会高亮、其他区块变淡，并显示：
+
+- **区间类型**：恢复、耐力、节奏、甜区、阈值、VO2max、无氧或自由骑。
+- **FTP 比例**：如 `90% FTP`；渐进段显示 `50% → 70%`。
+- **实际功率**：按 intervals.icu 当前运动 FTP 换算，如 `144 W`、`80 → 112 W`。
+- **持续时间**：如 `6:00`。
+
+页面顶部会显示当前读取到的 **FTP 数值**（例如 `FTP 160 W`）。实际功率只是帮你理解当前课程的强度，上传到 iGPSPORT 时仍按 `%FTP` 保存。编辑页的曲线也可以用键盘聚焦后按 `←` / `→` 逐段查看。
+
+### 4. 恢复原版、复制为新课程
+
+- 如果一门课被编辑过，点击 **「恢复原版」** 会删除本地编辑版，重新显示内置原始课程。
+- 点击 **「复制为新课程」** 会生成一门独立的自建课程，原始课程不受影响。
+- 自建课程也会出现在列表里，并带有「自建」标记。
+
+### 5. 同步到 iGPSPORT
+
+- **单门课程**：在卡片上点击 **「同步这门」**，或在编辑页点击 **「同步到 iGPSPORT」**。
+- **多门课程**：勾选课程左侧的复选框，再点击顶部的 **「同步选中到 iGPSPORT」**；也可以先点「全选当前结果」。
+- **保留旧课程并强制覆盖**：勾选「强制重新上传」后，即使内容没变也会重新上传。
+
+同步规则：
+
+1. 第一次同步会在 iGPSPORT「我的课程」中新建课程，并记录 iGPSPORT 课程编号和内容指纹。
+2. 课程内容没变时再次同步会自动跳过。
+3. 修改并保存后再同步，会更新原来那个 iGPSPORT 课程，不会重复建课。
+4. 复制成新课程后，再同步才会新建另一门课。
+5. 同步完成后，仍需要你在 iGPSPORT 官方 App 里把课程下发到码表。
+
+### 6. 课程颜色图例
+
+![课程颜色图例：恢复、耐力、节奏、甜区、阈值、VO2max、无氧和自由骑](docs/images/power-zones.svg)
+
+*图 4：课程曲线的颜色含义。颜色只是强度分区的辅助显示，不会改变课程数据。*
+
+| 区间 | 颜色 | `%FTP` 范围 |
+|---|---|---|
+| 恢复 | 灰色 | 低于 55% |
+| 耐力 | 蓝色 | 55%–<75% |
+| 节奏 | 绿色 | 75%–<88% |
+| 甜区 | 黄色 | 88%–<95% |
+| 阈值 | 橙色 | 95%–<105% |
+| VO2max | 红色 | 105%–<120% |
+| 无氧 | 紫色 | 120% 及以上 |
+| 自由骑 | 浅灰色 | 没有功率目标，只有时长 |
+
+渐进块取起始和结束 `%FTP` 的平均值来决定颜色。每个训练块的标签旁也会显示对应颜色的小竖条。
+
+### 7. 导出给 Android 或其他程序
+
+点击课程库顶部的 **「导出通用 JSON」**，会生成 `course-library/exports/cycling-courses-portable.json`：
+
+- 包含全部 956 门课程和本地编辑版。
+- 格式是 `cycling-course-collection/v1`，每门课带完整 `blocks[]`、`%FTP` 起止目标和持续时间。
+- 不依赖 DSH、iGPSPORT 或 intervals.icu，可以直接给 Android 骑行训练程序读取。
+
+字段说明和 Android 接入建议见 [课程库说明](course-library/README.md) 和 [课程 JSON Schema](course-library/course.schema.json)。导出文件较大，属于可再生成文件，不纳入 Git；恢复后重新点一次导出即可。
+
+## 数据与隐私
+
+| 数据 | 存放位置 | 是否会进入 GitHub |
+|---|---|---|
+| iGPSPORT 账号密码、intervals.icu API Key | DSH 凭据存储 | 不会 |
+| 课程原始快照和归一化数据 | `course-library/source/`、`course-library/normalized/` | 会，属于公开课程数据 |
+| 本地编辑版、自建课程 | `course-library/custom/` | 会，属于你的课程修改 |
+| iGPSPORT 同步编号和内容指纹 | `course-library/sync-state.json` | 会，当前仓库为空 |
+| 课程导出 JSON | `course-library/exports/` | 不会，可重新生成 |
+| AI 对话和教练建议 | DSH 本机会话与课程库状态 | 不会自动上传到本仓库 |
+
+课程数据来自 CyclingHub 公开课表页的一次性快照，原始页面不会被插件写回。账号密码、API Key 和同步请求都只在本机完成。
+
+## 从 GitHub 恢复插件
+
+仓库地址：<https://github.com/conafun/dsh-intervals-panel>
+
+如果 DeepSeek Harness 重装或插件目录丢失，按下面步骤恢复：
+
+### 1. 克隆仓库
 
 ```powershell
 git clone https://github.com/conafun/dsh-intervals-panel.git F:\DeepseekHarness\dsh-intervals-panel
 ```
 
-然后使用 DSH 桌面版自带的 CLI 以本地目录方式重新装入 `desktop` profile：
+仓库里已经内置 `course-library/`，所以不需要再单独准备课程数据。
+
+### 2. 用 DSH 桌面版自带命令行装入插件
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" `
   plugin --profile desktop add F:\DeepseekHarness\dsh-intervals-panel
 ```
 
-如果遇到 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`，在项目路径前加上
-`--config.minimumReleaseAge=0` 再执行。安装后重启 DSH，侧边栏会出现
-「训练与教练」。**账号凭据不在仓库中**，需要重新填写 iGPSPORT 和
-intervals.icu 的登录信息；课程库修改与同步状态保留在 `course-library/`
-中，若本机已有外部 `..\cycling-course-library`，插件仍会优先使用外部目录，
-也可以用 `CYCLING_COURSE_LIBRARY_DIR` 指定其他位置。
+如果遇到 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`，在路径前加上 `--config.minimumReleaseAge=0` 再执行：
 
-## 功能
+```powershell
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" `
+  plugin --profile desktop add --config.minimumReleaseAge=0 F:\DeepseekHarness\dsh-intervals-panel
+```
 
-A DeepSeek Harness bundle that adds a **训练与教练 / Training & coach** entry to
-the left sidebar. It connects iGPSPORT and intervals.icu, syncs riding activities,
-structured cycling workouts from a chosen folder in the intervals.icu workout
-library, and training thresholds/zones, and lets the configured DSH model act
-as an AI road-cycling coach using recent intervals.icu data.
+### 3. 重启 DeepSeek Harness
 
-The coach model is switchable between the profile default and any
-OpenAI-compatible API (Xiaomi MiMo official/Token Plan endpoints are prefilled)
-from the **Coach model** card in the AI coach tab.
+重启后，左侧边栏会出现 **「训练与教练」**。重新填写 iGPSPORT 和 intervals.icu 的账号凭据，即可继续使用。账号密码不在仓库里，这一步必须由你重新输入。
 
-The AI coach tab is a persistent chat: quick-action chips and free-form
-questions share one conversation thread, and every turn includes the earlier
-conversation as context.
+### 4. 以后更新插件
 
-Any assistant answer can be previewed and then synced to the intervals.icu
-calendar with its **Sync to calendar** button, using the saved intervals.icu
-API key. The preview lets the rider change each session's date, start time,
-type, duration, name and content before confirming. A sync bar below the chat
-keeps the action visible after a new answer is generated.
+```powershell
+cd F:\DeepseekHarness\dsh-intervals-panel
+git pull
+```
 
-Structured cycling sessions are written as native intervals.icu workout text
-(including repeats and %FTP/watt/zone targets), so intervals.icu builds a real
-structured workout. Strength sessions keep the line-by-line text format.
+然后重启 DSH。如果本机访问 GitHub 网页或克隆时出现网络错误，先检查网络、代理或 DNS，再重试；仓库本身是公开的，GitHub API 和网页文件都能直接读取。
 
-The training-sync tab lists the folders in the athlete's intervals.icu workout
-library. **Upload library workouts** sends the structured cycling workouts in
-the selected folder directly to iGPSPORT custom workouts (the app's **My
-workouts** area), without adding them to the calendar first. Calendar events
-created by the AI coach are a separate flow and are not read by this upload.
+> 课程库路径优先规则：如果插件同级目录存在 `..\cycling-course-library`，插件会优先使用它；否则自动使用插件内置的 `course-library/`。也可以用环境变量 `CYCLING_COURSE_LIBRARY_DIR` 指定其他目录。
 
-The panel uses the Host plugin's authenticated `/intervalssync-api` routes and
-stores credentials as a DSH credential record. See [docs/DETAIL.md](docs/DETAIL.md)
-for the user-visible capabilities and limitations.
+## 目录结构
 
-## Offline cycling course library
+| 路径 | 用途 |
+|---|---|
+| `index.js` | 插件 Host 入口，注册 `/intervalssync-api` 接口 |
+| `client.js` | DSH 面板界面：AI 教练、训练同步、课程库和编辑器 |
+| `sync-core.js` | iGPSPORT、intervals.icu 的登录、活动、课程、阈值同步 |
+| `coach-core.js` | AI 教练提示词、模型调用和训练计划提取 |
+| `course-core.js` | 本地课程库读写、编辑覆盖层、同步状态和导出 |
+| `course-format.js` | 课程格式转换、预览曲线和内容指纹 |
+| `locale/` | 中英文界面文案 |
+| `course-library/` | 内置课程库：956 门课的源数据、归一化数据、编辑版和同步状态 |
+| `tools/import-cyclinghub.mjs` | 重新抓取 CyclingHub 快照并归一化的工具，不会覆盖本地编辑版 |
+| `docs/images/` | 本说明文档里的图例和流程图 |
+| [`docs/DETAIL.md`](docs/DETAIL.md) | 更详细的技术说明 |
 
-The **课程库 / Courses** tab is a local library of 956 CyclingHub public cycling
-workouts. It is a one-time snapshot stored in the bundled `course-library/`
-folder. An external sibling `../cycling-course-library` takes precedence when
-present (`CYCLING_COURSE_LIBRARY_DIR` can override either):
+## 常见问题
 
-- filter/search by duration, normalized-power intensity band, type/tags;
-- preview every structured `%FTP` profile;
-- edit metadata and blocks in the UI (local `custom/` overlay, source untouched);
-- duplicate a course into a personal editable copy, or reset it to the original;
-- single- or multi-select courses and upload them to iGPSPORT custom workouts
-  (App → 我的课程), with update-in-place after edits;
-- export a portable `cycling-course-collection/v1` JSON for an Android app.
+### 课程库打开是空的，怎么办？
 
-The portable format and folder layout are documented in the course library's
-`README.md`/`course.schema.json`; `tools/import-cyclinghub.mjs` re-runs the
-one-time import without overwriting `custom/` or sync state. The generated
-`exports/cycling-courses-portable.json` is intentionally ignored by Git and can
-be recreated with **导出通用 JSON** in the course library.
+先确认 `course-library/normalized/catalog.json` 和 `course-library/normalized/courses.json` 存在。如果使用外部课程库，检查 `CYCLING_COURSE_LIBRARY_DIR` 是否指向正确目录；也可以直接删除这个环境变量，让插件使用仓库内置的 `course-library/`。
+
+### 悬停课程曲线时为什么没有实际功率？
+
+实际功率需要读取 intervals.icu 的 FTP。请确认 intervals.icu 已连接，并在页面顶部看到 `FTP ... W`。如果读取不到，提示框仍会显示 FTP 比例和持续时间，实际功率显示 `— W`。
+
+### 为什么我修改了课程，再次同步没有新建课程？
+
+这是有意的防重复机制。编辑器会保存 iGPSPORT 课程编号和内容指纹：内容没变时自动跳过，修改后更新同一个课程编号。只有复制为新课程或强制重新上传，才会产生新的上传动作。
+
+### 编辑课程会改坏原版课程吗？
+
+不会。原版在 `normalized/courses.json`，修改只写入 `custom/`。点「恢复原版」即可删除本地修改，恢复成内置版本。
+
+### AI 教练生成的计划没有写进日历？
+
+先看回答里有没有写明具体日期。没有具体日期的泛泛建议不会触发日历同步；需要让教练给出逐日计划，再点击 **「同步到日历」**，在预览窗口确认日期、时长和内容后点写入。
+
+### 课程上传到 iGPSPORT 后在哪里找到？
+
+在 iGPSPORT 官方 App 的 **「我的课程」** 里。插件只负责把课程上传到账号，把课程下发到码表仍由 iGPSPORT App 完成。
+
+## 使用限制
+
+- iGPSPORT 和 intervals.icu 使用非官方接口，平台改版时可能暂时失效；建议合理控制同步频率。
+- 当前只能把结构化的**骑行课程**上传到 iGPSPORT；力量训练等类型会跳过。
+- 课程库是 CyclingHub 公开课表的一次性离线快照，不会自动追更新网站。
+- AI 教练的质量取决于 intervals.icu 里的数据是否完整（功率计、HRV、睡眠、训练记录等）以及所选模型。
+- AI 教练建议仅供训练参考，不能替代医生或专业教练；如有疼痛、伤病或疾病，请先咨询专业人士。

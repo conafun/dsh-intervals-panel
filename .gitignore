@@ -4,3 +4,4 @@ node_modules/
 Thumbs.db
 course-library/custom/*.tmp-*
 course-library/exports/*.json
+.archify/

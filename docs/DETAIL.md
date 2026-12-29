@@ -1,185 +1,67 @@
-# Intervals Sync panel
+# 训练与教练（Intervals Sync）技术说明
 
-Adds a **训练与教练 / Training & coach** entry to the left sidebar. Open it to
-connect iGPSPORT and intervals.icu once, run sync actions, or open the **AI
-教练 / AI coach** tab for training, strength and recovery advice.
+插件会在左侧边栏增加 **「训练与教练」** 入口。打开后可以连接 iGPSPORT 和 intervals.icu、执行同步操作，也可以进入 **「AI 教练」** 页签获取训练、力量和恢复建议。
 
-## Accounts
+## 账号连接
 
-- **iGPSPORT** — sign in with the account name (email for the international
-  region, phone number for China) and password. Choose the account region before
-  connecting: international and China accounts use separate backends.
-- **intervals.icu** — connect with an API key created under Settings → Developer.
+- **iGPSPORT**：使用账号名和密码登录。国际版使用邮箱，中国区可以使用手机号；连接前要先选择账号区域，两个区域的登录后端不同。
+- **intervals.icu**：使用在「设置 → 开发者（Settings → Developer）」中创建的 API Key 连接。
 
-Connecting verifies the credentials against the service before saving them.
-Secrets are kept in the local DSH credential store; the page only ever receives
-non-secret account labels (username, region, athlete name/id) and connection
-state. Disconnecting removes the saved credentials for that service.
+连接时插件会先向平台验证凭据，验证通过后才保存。密钥保存在本机的 DSH 凭据存储中；页面只接收非敏感信息（账号名、区域、运动员名称和编号）以及连接状态。断开连接会删除对应平台保存的凭据。
 
-## Sync actions
+## 同步操作
 
-- **Sync rides** — lists recent iGPSPORT activities, downloads their original
-  FIT files, and uploads them to intervals.icu. Uploads use
-  `igpsport_<rideId>` as the external id, so already-uploaded rides are skipped
-  unless *Force re-upload* is enabled. Optionally sets the activity type on
-  intervals.icu after a new upload. FIT files stay in memory and are not
-  written to disk.
-- **Upload library workouts** — lets the rider pick a folder from the
-  intervals.icu workout library and creates its structured cycling workouts as
-  iGPSPORT custom workouts (shown in the app's **My workouts** area). It reads
-  the folder contents from `GET /api/v1/athlete/0/folders`; calendar events are
-  not used by this upload. Only cycling types with structured `workout_doc`
-  steps are uploaded. Existing uploads are skipped unless forced; workouts
-  without structured steps are reported separately. Uploads are remembered by
-  library workout id. On the first run after upgrading from the old
-  calendar-based version, live iGPSPORT ids recorded by that version are
-  matched to library courses by title so previously uploaded courses are reused
-  instead of duplicated.
-- **Sync thresholds & zones** — reads FTP, LTHR, max HR, power zones, HR zones,
-  and athlete weight from the selected intervals.icu sport settings and writes
-  them to the iGPSPORT profile (weight is rounded to whole kilograms).
-- **Sync all** — runs the three actions above in sequence.
+- **同步骑行活动**：列出 iGPSPORT 的最近活动，下载原始 FIT 文件并上传到 intervals.icu。上传时使用 `igpsport_<rideId>` 作为外部编号，因此已经上传过的记录会自动跳过，除非勾选「强制重新上传」。上传后可以选择统一设置 intervals.icu 上的运动类型。FIT 文件只在本机内存中处理，不写入磁盘。
+- **上传资料库课程**：让骑手从 intervals.icu 训练资料库中选择一个文件夹，把其中的结构化骑行课程创建为 iGPSPORT 自定义课程，显示在官方 App 的 **「我的课程」** 里。课程内容通过 `GET /api/v1/athlete/0/folders` 读取；不会使用日历事件。只会上传带结构化 `workout_doc` 步骤的骑行类型课程。已上传的课程会跳过，除非强制上传；没有结构化步骤的课程会单独报告。上传记录以资料库课程编号保存。升级自旧版日历流程后第一次运行时，旧版记录的在线 iGPSPORT 编号会按名称匹配到资料库课程，从而复用已经上传过的课程，避免重复创建。
+- **同步阈值与区间**：从所选 intervals.icu 运动设置中读取 FTP、LTHR、最大心率、功率区间、心率区间和运动员体重，写入 iGPSPORT 个人资料。体重会取整到公斤。
+- **全部同步**：按顺序执行上面三项操作。
 
-Each action runs in the background on the Host. The panel polls for progress and
-shows a live log, result counters, completed threshold comparisons, and a short
-history of recent runs. Only one sync job runs at a time.
+每个操作都在 Host 后台运行。面板会轮询进度，并显示实时日志、结果计数、完成的阈值对比和最近的运行记录。同一时间只运行一个同步任务。
 
-## AI cycling coach
+## AI 骑行教练
 
-The **AI coach** tab needs only the intervals.icu connection. It reads data that
-is already on intervals.icu — recent rides and strength sessions (including
-strength descriptions with exercises/volume), athlete profile and ride settings,
-load/fitness/form values, and available wellness entries — for a selectable
-7–28 day window (default 14 days). It sends this data to the profile's default
-DSH model and asks for road-cycling coaching with strength & conditioning and
-recovery expertise.
+「AI 教练」页签只需要 intervals.icu 连接。它会读取 intervals.icu 已有的数据：最近的骑行和力量训练（包括力量训练的描述、动作和训练量）、运动员资料和骑行设置、负荷/体能/状态数值，以及可用的健康恢复记录。分析窗口可选 7–28 天，默认 14 天。这些数据会发送给当前 DSH 配置的默认模型，并要求模型以公路车教练的身份，结合力量和恢复知识给出建议。
 
-The main surface is a chat panel. Four compact quick-action chips above the
-conversation start a comprehensive analysis, a day-by-day training plan (7 or
-14 days), a cycling-specific strength plan, or recovery guidance. Their reports
-appear in the same conversation thread, so every follow-up question builds on
-earlier reports and answers. The conversation keeps the last 20 messages in the
-panel's local credential record and sends them as context on every turn;
-**New chat** clears it. Optional context (available training time, equipment,
-target events, injuries, fatigue) is included in the request. The layout keeps
-model settings, data window/horizon, and notes compact so the chat stays the
-primary work area. Previously saved one-click reports are imported into the
-chat once on first load after the upgrade.
+主要界面是对话面板。对话上方有四个快捷操作，分别生成综合分析、逐日训练计划（7 天或 14 天）、公路车专项力量计划和恢复建议。生成结果会出现在同一个对话线程中，所以后续追问可以基于之前的报告和回答继续展开。对话会保留最近 20 条消息，记录在本机的凭据记录中，并在每轮请求中作为上下文发送；点击「新对话」会清空。可选的补充信息（每周可用时间、器械、目标赛事、伤病、疲劳等）也会包含在请求里。界面会把模型设置、分析范围和补充信息压缩在一起，让对话保持为主要工作区。升级前保存的一键报告会在首次加载时导入对话一次。
 
-The coach does not parse FIT files or draw charts — the rider already has
-intervals.icu for that. It uses the activity summaries, descriptions, load and
-recovery values available from the intervals.icu API. Advice is a training
-reference, not medical advice.
+AI 教练不会解析 FIT 文件或绘制图表，这些工作由 intervals.icu 完成。它使用 intervals.icu 接口提供的活动摘要、描述、负荷和恢复数值。建议仅供训练参考，不构成医疗建议。
 
-### Sync a coach plan to the intervals.icu calendar
+### 把教练计划同步到 intervals.icu 日历
 
-Every assistant answer offers **Sync to calendar**. The Host asks the configured
-coach model to extract the concrete, dated sessions from that answer, shows an
-editable preview, and only writes to intervals.icu after the rider confirms.
-Before confirming, the rider can change each session's date (today up to 365
-days ahead), start time, activity type, duration, name and content. Full rest
-days and old dates are skipped; strength sessions are stored as `WeightTraining`
-events, and other activity types use Intervals.icu's own type names. For
-structured cycling sessions with power/HR steps, the description is written as
-native Intervals.icu workout text so intervals.icu can build the workout
-structure (and the existing upload-to-iGPSPORT flow can use it too). Editing a
-structured session's duration or content turns it into a plain-text session
-with the rider's edited wording.
+每条助手回答都提供 **「同步到日历」**。Host 会请求当前教练模型从这条回答中提取具体、带日期的训练安排，显示可编辑的预览，只有骑手确认后才会写入 intervals.icu。确认前可以修改每条训练的日期（从今天起最多 365 天）、开始时间、运动类型、时长、名称和内容。完整休息日和历史日期会跳过；力量训练保存为 `WeightTraining` 事件，其他运动类型使用 intervals.icu 自己的类型名称。带功率或心率步骤的结构化骑行训练会使用 intervals.icu 原生训练文本写入描述，从而让 intervals.icu 生成训练结构（后续上传到 iGPSPORT 的流程也可以使用）。如果修改了结构化训练的时长或内容，它就会变成普通文本安排，并保留骑手修改后的文字。
 
-The chat prompt also tells the coach that the panel owns this sync action: the
-model should not claim it lacks permission to write the calendar or ask for
-manual copy-paste. Instead it should provide a dated final plan and point to
-the always-visible sync bar below the conversation (and the per-answer
-**Sync to calendar** button). The panel performs the actual write only after
-the rider confirms the preview.
+对话提示词还会告诉模型：日历同步由面板负责，模型不应声称没有写入日历的权限，也不应要求用户手动复制粘贴；模型只需给出带具体日期的最终计划，并提示用户使用对话下方始终可见的同步栏和每条回答下的「同步到日历」按钮。真正的写入只会在骑手确认预览后由面板执行。
 
-Plan extraction is anchored to the selected answer: only the rider's latest
-request is sent as date/intent context, never earlier assistant plans, so a
-final dated plan is not replaced by a similar session from an older message.
-For non-structured events (notably strength sessions), single newlines in the
-description are converted to Markdown hard breaks (two trailing spaces) because
-intervals.icu collapses single line breaks in its description renderer; leading
-Markdown bullet dashes are also changed to bullet characters so intervals.icu
-does not parse exercise lines as workout steps. The description therefore keeps
-one exercise per line in the calendar view.
+计划提取只锚定所选的那条回答：只把用户最新的请求作为日期和意图上下文，不会把更早的助手计划一起发送，避免最终的逐日计划被旧消息里的相似训练替换。对于非结构化事件（尤其是力量训练），描述中的单个换行会转换成 Markdown 硬换行（行尾加两个空格），因为 intervals.icu 的描述渲染器会合并单个换行；行首的 Markdown 短横线也会改成项目符号字符，避免 intervals.icu 把动作行误解析成训练步骤。这样日历视图里就能保持每个动作单独一行。
 
-For structured cycling plans the extractor emits per-step durations and targets
-with explicit units. Percent-of-FTP targets, absolute watts, power zones (Z1–Z7)
-and heart-rate zones are kept distinct; when the answer provides both %FTP and
-watts, the %FTP target is used. Repeated sets are rendered with `Nx` plus step
-lines. The resulting native Intervals.icu workout text is sent in the workout
-description so intervals.icu parses it into a structured workout (with
-`workout_doc` steps) instead of a plain note.
+对于结构化骑行计划，提取器会输出每一步的时长和目标，并带明确单位。百分比 FTP、绝对瓦数、功率区间（Z1–Z7）和心率区间会保持区分；如果回答同时给出 `%FTP` 和瓦数，会采用 `%FTP` 目标。重复组会写成 `Nx` 加步骤行。生成的原生 intervals.icu 训练文本会放在训练描述里，让 intervals.icu 把它解析成结构化训练（带 `workout_doc` 步骤），而不是普通备注。
 
-Writes use `POST /api/v1/athlete/{id}/events/bulk?upsert=true` with the saved
-intervals.icu API key and a stable per-session `external_id` derived from the
-chat answer and the session, so syncing the same answer again (even after
-moving a session to another date) updates those sessions instead of duplicating
-them. This feature needs an intervals.icu API key that can write the athlete's
-calendar; 401/403 responses are reported in the preview. It does not delete
-events or overwrite sessions that came from another answer.
+写入使用 `POST /api/v1/athlete/{id}/events/bulk?upsert=true`，带上保存的 intervals.icu API Key，以及根据对话回答和训练内容生成的稳定 `external_id`。因此再次同步同一条回答（即使把训练移动到其他日期）会更新原来的训练，而不会重复创建。这项功能需要能够写入运动员日历的 intervals.icu API Key；401/403 错误会在预览中报告。它不会删除事件，也不会覆盖来自其他回答的训练。
 
-### Coach model settings
+### 教练模型设置
 
-The **教练模型 / Coach model** card lets the rider choose the model source:
+**「教练模型」** 卡片让骑手选择模型来源：
 
-- **DSH default** — the default model configured in the current Harness profile.
-- **Custom API** — an OpenAI-compatible chat completions endpoint. The API base
-  URL, model name and API key are saved in the panel's local credential record;
-  the page only reports whether a key is configured and never returns the key.
-  The default fields target Xiaomi MiMo: base URL
-  `https://api.xiaomimimo.com/v1` and model `mimo-v2.6-pro` (other MiMo models
-  such as `mimo-v2.6-flash` can be entered or picked from the suggestions).
-  Token Plan base URLs and other OpenAI-compatible APIs can be entered instead.
+- **DSH 默认模型**：使用当前 Harness 配置档中设置的默认模型。
+- **自定义 API**：使用 OpenAI 兼容的聊天补全接口。API 地址、模型名称和 API Key 保存在面板本机的凭据记录中；页面只会报告是否已经配置 Key，永远不会返回 Key 本身。默认字段针对小米 MiMo：API 地址为 `https://api.xiaomimimo.com/v1`，模型为 `mimo-v2.6-pro`；其他 MiMo 模型（例如 `mimo-v2.6-flash`）可以手动输入或从建议中选择。也可以填写 Token Plan 地址或其他 OpenAI 兼容 API。
 
-For Xiaomi MiMo endpoints the request sends both `Authorization: Bearer` and
-`api-key` headers, enables thinking, and uses `max_completion_tokens`. A full
-`/chat/completions` endpoint is also accepted. Non-Xiaomi APIs fall back from
-`max_completion_tokens` to `max_tokens` when a server rejects the newer field.
+对于小米 MiMo 接口，请求会同时发送 `Authorization: Bearer` 和 `api-key` 请求头，启用思考模式，并使用 `max_completion_tokens`。也可以填写完整的 `/chat/completions` 地址。对于非小米接口，如果服务端拒绝较新的字段，会从 `max_completion_tokens` 回退到 `max_tokens`。
 
-## Limitations
+## 使用限制
 
-- iGPSPORT is the only activity source and the only zone-sync target in this
-  panel; Bryton Active and Dropbox mirroring from the upstream project are not
-  included.
-- Workout upload is limited to cycling types and structured workouts.
-- Activities flow from iGPSPORT to intervals.icu only; workouts, thresholds, and
-  zones flow from intervals.icu to iGPSPORT only.
-- Both services are accessed through unofficial/private APIs. Requests may fail
-  when those APIs change, and syncing should be kept at a reasonable frequency.
-- The panel requires the DSH credential service to store account credentials.
-- The AI coach requires a default model configured in the current DSH profile
-  (or a saved custom API model) and consumes model usage when generating advice.
-  Its quality depends on the intervals.icu data present (for example, no power
-  meter, missing HRV/sleep data, or incomplete RPE limits how precise the
-  advice can be). API keys for custom models are stored only on this machine;
-  the custom API is called directly from the Host, not through the DSH model
-  services.
+- 本面板中 iGPSPORT 是唯一的骑行活动来源，也是唯一的区间同步目标；上游项目里的 Bryton Active 和 Dropbox 镜像没有包含进来。
+- 课程上传只支持骑行类型和结构化课程。
+- 活动只从 iGPSPORT 流向 intervals.icu；课程、阈值和区间只从 intervals.icu 流向 iGPSPORT。
+- 两个平台都通过非官方/私有接口访问。接口发生变化时请求可能失败，建议合理控制同步频率。
+- 面板需要 DSH 凭据服务才能保存账号凭据。
+- AI 教练需要在当前 DSH 配置中设置默认模型（或者保存一个自定义 API 模型），生成建议会消耗模型额度。建议的准确度取决于 intervals.icu 中已有的数据，例如没有功率计、缺少 HRV/睡眠数据，或者 RPE 记录不完整，都会限制建议的精确度。自定义模型的 API Key 只保存在本机；请求由 Host 直接发送到自定义 API，不经过 DSH 模型服务。
 
-## Offline cycling course library
+## 离线课程库
 
-The **课程库 / Courses** tab reads a local, one-time snapshot of the public
-CyclingHub catalogue (956 workouts), stored by default in
-the plugin's bundled `course-library/` folder. A sibling
-`../cycling-course-library` is preferred when present; override either with
-`CYCLING_COURSE_LIBRARY_DIR`. No website account is needed and the original
-site is never written to.
+**「课程库」** 页签读取 CyclingHub 公开课表的一次性本地快照（956 门课程）。默认放在插件内置的 `course-library/` 目录中；如果插件同级存在 `../cycling-course-library`，会优先使用外部目录；也可以用 `CYCLING_COURSE_LIBRARY_DIR` 覆盖这两种默认路径。课程库不需要网站账号，也不会写回原网站。
 
-- Every course carries category, tags, intensity tags, duration,
-  normalized-power `%FTP`, and fully expanded blocks with duration and
-  `%FTP` start/end targets.
-- The UI mirrors the source filter dimensions: duration (`<60m`, `60–90m`,
-  `90–120m`, `120m+`), intensity (`<55%`, `55–<85%`, `≥85%` NP%FTP) and
-  type/tags, plus text search and sorting.
-- Editing happens in `custom/`: a local overlay shadows the normalized source
-  course with the same id. The source snapshot is immutable; restoring removes
-  the overlay, and duplicating creates a separate custom-only course.
-- Selecting one or more courses and pressing **同步选中到 iGPSPORT** uploads
-  them through the iGPSPORT custom-workout API into `我的课程`.
-  `sync-state.json` stores the resulting iGPSPORT workout id and a content
-  fingerprint: unchanged courses are skipped, edited courses update the same
-  iGPSPORT workout, and the force option re-uploads even when unchanged.
-- `exports/cycling-courses-portable.json` is a self-contained
-  `cycling-course-collection/v1` export containing source + edits. The format
-  uses percentages of FTP and has no DSH/iGPSPORT dependency; see the
-  course-library `README.md` and `course.schema.json` for the Android contract.
+- 每门课程都包含分类、标签、强度标签、时长、标准化功率 `%FTP`，以及完整展开的训练块（时长和 `%FTP` 起止目标）。
+- 界面保留来源网站的筛选维度：时长（`<60 分钟`、`60–90 分钟`、`90–120 分钟`、`120 分钟以上`）、强度（`<55%`、`55–<85%`、`≥85%` NP%FTP）和类型/标签；另外提供文本搜索和排序。
+- 编辑写入 `custom/`：同编号的本地编辑版会覆盖归一化源课程。原始快照保持不变；恢复原版会移除编辑覆盖层，复制则会生成一门只存在于本地的自建课程。
+- 选择一门或多门课程后点击 **「同步选中到 iGPSPORT」**，会通过 iGPSPORT 自定义课程接口上传到「我的课程」。`sync-state.json` 保存 iGPSPORT 课程编号和内容指纹：内容没变时跳过，编辑后更新同一个 iGPSPORT 课程，强制上传时即使没变也会重新上传。
+- `exports/cycling-courses-portable.json` 是自包含的 `cycling-course-collection/v1` 导出，包含源课程和本地编辑版。格式使用 FTP 百分比，不依赖 DSH 或 iGPSPORT；Android 接入约定见课程库目录里的 `README.md` 和 `course.schema.json`。
